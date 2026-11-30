@@ -1,6 +1,8 @@
 export interface RecipeSummary {
   id: string
   RecipeTitle: string
+  Status?: boolean
+  IsVisibleToOther?: boolean
 }
 
 export interface Recipe {

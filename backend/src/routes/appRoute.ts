@@ -17,6 +17,9 @@ export default (app: express.Application): void => {
   app.route("/recipes/mine")
     .get(authenticateToken, RecipeController.getMyRecipes)
 
+  app.route("/recipes/mine/:ID")
+    .get(authenticateToken, RecipeController.getMyRecipeById)
+
   app.route("/recipes/:ID")
     .get(RecipeController.getByID)
     .put(authenticateToken, RecipeController.modifyById)

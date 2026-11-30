@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { recipeServices } from '../services/recipeServices'
 import type { RecipeSummary } from '../types/Recipe'
-
+const props = defineProps<{ mode: 'public' | 'mine' }>()
 const emit = defineEmits<{ select: [id: string] }>()
 const recipes = ref<RecipeSummary[]>([])
 const loading = ref(false)
@@ -13,7 +13,7 @@ async function loadRecipes() {
   error.value = ''
 
   try {
-    recipes.value = await recipeServices.getAll()
+    recipes.value = props.mode === 'mine' ? await recipeServices.getMine() : await recipeServices.getAll()
   } catch (err) {
     error.value = 'Could not load recipes'
     console.error(err)
@@ -24,6 +24,7 @@ async function loadRecipes() {
 
 defineExpose({ loadRecipes })
 onMounted(loadRecipes)
+watch(() => props.mode, loadRecipes)
 </script>
 
 <template>

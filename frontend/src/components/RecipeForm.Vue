@@ -25,7 +25,7 @@ async function loadRecipe() {
   if (!props.recipeId) return
 
   try {
-    const recipe = await recipeServices.getById(props.recipeId)
+    const recipe = await recipeServices.getById(props.recipeId, true)
     Object.assign(form, {
       RecipeTitle: recipe.RecipeTitle,
       Instructions: recipe.Instructions,
