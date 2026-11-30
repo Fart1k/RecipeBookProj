@@ -7,7 +7,9 @@ const mocks = vi.hoisted(() => ({
     findAllUsers: vi.fn(),
     findUserById: vi.fn(),
     destroyComments: vi.fn(),
-    transaction: vi.fn()
+    transaction: vi.fn(),
+    findCommentById: vi.fn(),
+    findAllComments: vi.fn()
 }))
 
 vi.mock("../../db.ts", () => ({
@@ -21,7 +23,9 @@ vi.mock("../../db.ts", () => ({
             findByPk: mocks.findUserById
         },
         comment: {
-            destroy: mocks.destroyComments
+            destroy: mocks.destroyComments,
+            findByPk: mocks.findCommentById,
+            findAll: mocks.findAllComments,
         },
         sequelize: {
             transaction: mocks.transaction
@@ -659,6 +663,198 @@ describe("AdminController", () => {
         expect(mocks.findByPk).toHaveBeenCalledWith(recipeId)
         expect(mocks.destroyComments).not.toHaveBeenCalled()
         expect(mocks.transaction).not.toHaveBeenCalled()
+        expect(res.status).toHaveBeenCalledWith(500)
+        expect(res.json).toHaveBeenCalledWith({error: "Internal server error"})
+    })
+
+    // See test on korrektne, kui kontroller ei leia kommentaari ja tagastab 404 statuskoodi
+    test("deleteComment_With404status", async () => {
+        const commentId = "01a1c462-5d99-771d-99d3-ae6307063bfc"
+        mocks.findByPk.mockResolvedValue(null)
+
+        const req = {
+            params: {
+                ID: commentId
+            }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            json: vi.fn().mockReturnThis()
+        } as unknown as Response
+
+        await _AdminController.deleteComment(req, res)
+
+        expect(mocks.findCommentById).toHaveBeenCalledWith(commentId)
+        expect(mocks.findByPk).not.toHaveBeenCalled()
+        expect(mocks.transaction).not.toHaveBeenCalled()
+        expect(res.status).toHaveBeenCalledWith(404)
+        expect(res.json).toHaveBeenCalledWith({error: `Comment with this ID was not found: ${commentId}`})
+    })
+
+    // See test on korrektne, kui kommentaar on olemas, aga kontroller ei leidnud retsepti ja tasatas 404 statuskoodi
+    test("deleteComment_With404status_RecipeNotFound", async () => {
+        const commentId = "01a1c462-5d99-771d-99d3-ae6307063bfc"
+        const recipeId = "01a1c462-5d99-771d-99d3-ae6307063awd"
+
+        const comment = {
+            id: commentId,
+            RecipeId: recipeId
+        }
+
+        mocks.findCommentById.mockResolvedValue(comment)
+        mocks.findByPk.mockResolvedValue(null)
+
+        const req = {
+            params: {
+                ID: commentId
+            }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            json: vi.fn().mockReturnThis()
+        } as unknown as Response
+
+        await _AdminController.deleteComment(req, res)
+
+        expect(mocks.findCommentById).toHaveBeenCalledWith(commentId)
+        expect(mocks.findByPk).toHaveBeenCalledWith(recipeId)
+        expect(mocks.transaction).not.toHaveBeenCalled()
+        expect(res.status).toHaveBeenCalledWith(404)
+        expect(res.json).toHaveBeenCalledWith({error: "Recipe not found"})
+    })
+
+    // See test on korrektne, kui kommentaar kustutatakse, retsepti hinnang uuendatakse ja kontroller tagastab 204 statuskoodi
+    test("deleteComment_With204status", async () => {
+        const commentId = "01a1c462-5d99-771d-99d3-ae6307063bfc"
+        const recipeId = "01a1c462-5d99-771d-99d3-ae6307063awd"
+
+        const comment = {
+            id: commentId,
+            RecipeId: recipeId,
+            Rating: 2,
+            destroy: vi.fn().mockResolvedValue(undefined)
+        }
+
+        const recipe = {
+            id: recipeId,
+            RatingOverall: 0,
+            update: vi.fn().mockResolvedValue(undefined)
+        }
+
+        const remainingComments = [
+            { Rating: 4 },
+            { Rating: 5 }
+        ]
+
+        const transaction = {}
+
+        mocks.findCommentById.mockResolvedValue(comment)
+        mocks.findByPk.mockResolvedValue(recipe)
+        mocks.findAllComments.mockResolvedValue(remainingComments)
+
+        mocks.transaction.mockImplementation(async (callback: any) => { await callback(transaction) })
+
+        const req = {
+            params: {
+                ID: commentId
+            }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response
+
+        await _AdminController.deleteComment(req, res)
+
+        expect(mocks.findCommentById).toHaveBeenCalledWith(commentId)
+        expect(mocks.findByPk).toHaveBeenCalledWith(recipeId)
+        expect(comment.destroy).toHaveBeenCalledWith({transaction})
+        expect(mocks.findAllComments).toHaveBeenCalledWith({
+            where: { RecipeId: recipeId },
+            transaction
+        })
+        expect(recipe.update).toHaveBeenCalledWith(
+            { RatingOverall: 4.5 },
+            { transaction }
+        )
+        expect(mocks.transaction).toHaveBeenCalledOnce()
+        expect(res.status).toHaveBeenCalledWith(204)
+        expect(res.send).toHaveBeenCalledOnce()
+    })
+
+    // See test on korrektne, kui pärast kommentaari kustutamist hinnanguid ei ole ja retsepti hinnanguks määratakse null
+    test("deleteComment_With204status_NoRatings", async () => {
+        const commentId = "01a1c462-5d99-771d-99d3-ae6307063bfc"
+        const recipeId = "01a1c462-5d99-771d-99d3-ae6307063awd"
+
+        const comment = {
+            id: commentId,
+            RecipeId: recipeId,
+            Rating: 5,
+            destroy: vi.fn().mockResolvedValue(undefined)
+        }
+        const recipe = {
+            id: recipeId,
+            update: vi.fn().mockResolvedValue(undefined)
+        }
+        const transaction = {}
+
+        mocks.findCommentById.mockResolvedValue(comment)
+        mocks.findByPk.mockResolvedValue(recipe)
+        mocks.findAllComments.mockResolvedValue([])
+
+        mocks.transaction.mockImplementation(async (callback: any) => { await callback(transaction) })
+
+        const req = {
+            params: {
+                ID: commentId
+            }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response
+
+        await _AdminController.deleteComment(req, res)
+
+        expect(comment.destroy).toHaveBeenCalledWith({transaction})
+        expect(mocks.findAllComments).toHaveBeenCalledWith({
+            where: { RecipeId: recipeId },
+            transaction
+        })
+        expect(recipe.update).toHaveBeenCalledWith(
+            { RatingOverall: null },
+            { transaction }
+        )
+        expect(res.status).toHaveBeenCalledWith(204)
+        expect(res.send).toHaveBeenCalledOnce()
+    }),
+
+    // See test on korrektne, kui kontroller tagastab 500 statuskoodi, sest juhtus API/andmebaasi viga
+    test("deleteComment_With500status", async () => {
+        const commentId = "01a1c462-5d99-771d-99d3-ae6307063bfc"
+
+        mocks.findCommentById.mockRejectedValue(new Error("Internal server error"))
+
+        const req = {
+            params: {
+                ID: commentId
+            }
+        } as unknown as Request
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            json: vi.fn().mockReturnThis()
+        } as unknown as Response
+
+        await _AdminController.deleteComment(req, res)
+
+        expect(mocks.findCommentById).toHaveBeenCalledWith(commentId)
+        expect(mocks.findByPk).not.toHaveBeenCalled()
         expect(res.status).toHaveBeenCalledWith(500)
         expect(res.json).toHaveBeenCalledWith({error: "Internal server error"})
     })
