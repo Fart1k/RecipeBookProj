@@ -39,6 +39,9 @@ async function logout() {
                         <RouterLink v-if="!currentUser" to="/login" custom v-slot="{ navigate, isActive }">
                             <button :class="{ default: isActive }" @click="navigate">Login</button>
                         </RouterLink>
+                        <RouterLink v-if="currentUser" to="/collections" custom v-slot="{ navigate, isActive }">
+                            <button :class="{ default: isActive }" @click="navigate">Collections</button>
+                        </RouterLink>
                     </div>
 
                     <div v-if="currentUser" class="user-controls">
