@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { recipeServices } from '../services/recipeServices'
 import type { Recipe } from '../types/Recipe'
 
-const props = defineProps<{ recipeId: string }>()
+const props = defineProps<{ recipeId: string, mine?: boolean}>()
 const emit = defineEmits<{ edit: []; deleted: [] }>()
 const recipe = ref<Recipe | null>(null)
 const error = ref('')
@@ -15,7 +15,7 @@ async function loadRecipe(id: string) {
   error.value = ''
 
   try {
-    recipe.value = await recipeServices.getById(id)
+    recipe.value = await recipeServices.getById(id, props.mine)
   } catch (err) {
     error.value = 'Could not load recipe'
     console.error(err)

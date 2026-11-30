@@ -10,6 +10,14 @@ const editing = ref(false)
 const listVersion = ref(0)
 const error = ref('')
 const recipeList = ref<InstanceType<typeof RecipeList> | null>(null)
+const mode = ref<'public' | 'mine'>('public')
+
+function changeMode(newMode: 'public' | 'mine') {
+  mode.value = newMode
+  selectedRecipeId.value = null
+  editing.value = false
+  error.value = ''
+}
 
 function selectRecipe(id: string) {
   selectedRecipeId.value = id
@@ -50,15 +58,29 @@ async function deleteRecipe() {
 <template>
   <main>
     <div class="page-heading">
-      <h1>My recipes</h1>
-      <button type="button" @click="createRecipe">Add recipe</button>
+      <h1>{{ mode === 'public' ? 'Public recipes' : 'My recipes' }}</h1>
+
+      <div>
+        <button type="button" @click="changeMode('public')">
+          Public recipes
+        </button>
+
+        <button type="button" @click="changeMode('mine')">
+          My recipes
+        </button>
+
+        <button type="button" @click="createRecipe">
+          Add recipe
+        </button>
+      </div>
     </div>
     <p v-if="error" role="alert">{{ error }}</p>
     <div class="content-grid">
-      <RecipeList ref="recipeList" :key="listVersion" @select="selectRecipe" />
+      <RecipeList ref="recipeList" :key="listVersion" :mode="mode" @select="selectRecipe" />
       <RecipeDetails
         v-if="selectedRecipeId && !editing"
         :recipe-id="selectedRecipeId"
+        :mine="mode === 'mine'"
         @edit="editing = true"
         @deleted="deleteRecipe"
       />

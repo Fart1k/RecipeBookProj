@@ -29,8 +29,12 @@ export const recipeServices = {
   getAll(): Promise<RecipeSummary[]> {
     return request<RecipeSummary[]>('/recipes')
   },
-  getById(id: string): Promise<Recipe> {
-    return request<Recipe>(`/recipes/${id}`)
+  getMine(): Promise<RecipeSummary[]> {
+    return request<RecipeSummary[]>('/recipes/mine')
+  },
+  getById(id: string, mine = false): Promise<Recipe> {
+    const endpoint = mine ? `/recipes/mine/${id}` : `/recipes/${id}`
+    return request<Recipe>(endpoint)
   },
   create(recipe: RecipeInput): Promise<Recipe> {
     return request<Recipe>('/recipes', jsonOptions('POST', recipe))

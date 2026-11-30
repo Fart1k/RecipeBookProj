@@ -135,6 +135,15 @@ const RecipeController = {
         return res.status(200).json(recipes)
     },
     
+    async getMyRecipeById(req: express.Request, res: express.Response) {
+        const recipe = await RecipeController.getRecipe(req, res)
+
+        if(!recipe) {
+            return
+        }
+
+        return res.status(200).json(recipe)
+    }
 }
 
 export default RecipeController;
