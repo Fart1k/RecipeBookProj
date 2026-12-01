@@ -1421,79 +1421,78 @@
         }
       }
     },
-    "/recipes/{ID}/comments": {
-      "get": {
-        "tags": [
-          "Comments"
-        ],
-        "summary": "Get comments for a recipe",
-        "description": "Returns all comments for the specified recipe, including the comment author's user ID and username.",
-        "parameters": [
-          {
-            "name": "ID",
-            "in": "path",
-            "required": true,
-            "description": "Unique recipe ID",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "123e4567-e89b-12d3-a456-426614174000"
-            }
+  "/recipes/{ID}/comments": {
+    "get": {
+      "tags": [
+        "Comments"
+      ],
+      "summary": "Get comments for a recipe",
+      "description": "Returns all comments for the specified recipe, including the comment author's user ID and username",
+      "parameters": [
+        {
+          "name": "ID",
+          "in": "path",
+          "required": true,
+          "description": "Unique recipe ID",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "Comments for the recipe",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "CommentBody": {
-                        "type": "string"
-                      },
-                      "Rating": {
-                        "type": "integer",
-                        "nullable": true,
-                        "minimum": 1,
-                        "maximum": 5
-                      },
-                      "Author": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "RecipeId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "CommentListId": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "updatedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "User": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "username": {
-                            "type": "string"
-                          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Comments for the recipe",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "CommentBody": {
+                      "type": "string"
+                    },
+                    "Rating": {
+                      "type": "integer",
+                      "nullable": true,
+                      "minimum": 1,
+                      "maximum": 5
+                    },
+                    "Author": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "RecipeId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "CommentListId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "User": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "username": {
+                          "type": "string"
                         }
                       }
                     }
@@ -1503,71 +1502,192 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": [
-          "Comments"
-        ],
-        "summary": "Add a comment to a recipe",
-        "description": "Creates a comment for a public, approved recipe. A rating between 1 and 5 is required; commentText is optional. The recipe's overall rating is recalculated.",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "ID",
-            "in": "path",
-            "required": true,
-            "description": "Unique recipe ID",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "example": "123e4567-e89b-12d3-a456-426614174000"
-            }
-          }
-        ],
-        "requestBody": {
+      }
+    },
+    "post": {
+      "tags": [
+        "Comments"
+      ],
+      "summary": "Add a comment to a recipe",
+      "description": "Creates a comment for a public, approved recipe. A rating between 1 and 5 is required; commentText is optional.",
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ID",
+          "in": "path",
           "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "rating"
-                ],
-                "properties": {
-                  "rating": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5,
-                    "example": 5
-                  },
-                  "commentText": {
-                    "type": "string",
-                    "example": "Delicious recipe!"
-                  }
+          "description": "Unique recipe ID",
+          "schema": {
+            "type": "string",
+            "format": "uuid",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "rating"
+              ],
+              "properties": {
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "example": 5
+                },
+                "commentText": {
+                  "type": "string",
+                  "example": "Delicious recipe!"
                 }
               }
             }
           }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Comment created successfully"
         },
-        "responses": {
-          "201": {
-            "description": "Comment created successfully"
-          },
-          "400": {
-            "description": "Rating is missing or is not between 1 and 5"
-          },
-          "401": {
-            "description": "Authentication token is missing or invalid"
-          },
-          "404": {
-            "description": "Recipe not found, not approved, or not public"
+        "400": {
+          "description": "Rating is missing or is not between 1 and 5"
+        },
+        "401": {
+          "description": "Authentication token is missing or invalid"
+        },
+        "404": {
+          "description": "Recipe not found, not approved, or not public"
+        }
+      }
+    }
+  },
+  "/recipes/comments/{ID}": {
+    "get": {
+      "tags": [
+        "Comments"
+      ],
+      "summary": "Get one comment by ID",
+      "description": "Returns a specific comment by its unique ID",
+      "parameters": [
+        {
+          "name": "ID",
+          "in": "path",
+          "required": true,
+          "description": "Unique comment ID",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
           }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Comment details retrieved successfully"
+        },
+        "404": {
+          "description": "Comment not found"
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "Comments"
+      ],
+      "summary": "Modify an existing comment",
+      "description": "Updates an existing comment's text or rating",
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ID",
+          "in": "path",
+          "required": true,
+          "description": "Unique comment ID",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "rating": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "commentText": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Comment modified successfully"
+        },
+        "401": {
+          "description": "Unauthorized"
+        },
+        "404": {
+          "description": "Comment not found"
+        }
+      }
+    },
+    "delete": {
+      "tags": [
+        "Comments"
+      ],
+      "summary": "Delete a comment",
+      "description": "Deletes a specific comment by ID",
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "ID",
+          "in": "path",
+          "required": true,
+          "description": "Unique comment ID",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Comment deleted successfully"
+        },
+        "401": {
+          "description": "Unauthorized"
+        },
+        "404": {
+          "description": "Comment not found"
         }
       }
     }
   }
 }
+}
+

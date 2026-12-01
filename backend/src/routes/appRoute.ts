@@ -56,6 +56,11 @@ export default (app: express.Application): void => {
     .get(CommentController.getByRecipe)
     .post(authenticateToken, CommentController.create);
 
+  app.route("/recipes/comments/:ID")
+    .get(CommentController.getById)
+    .put(authenticateToken, CommentController.modifyById)
+    .delete(authenticateToken, CommentController.deleteById);
+
 
     
  
