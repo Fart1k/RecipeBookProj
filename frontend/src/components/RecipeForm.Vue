@@ -44,7 +44,7 @@ async function saveRecipe() {
   error.value = ''
 
   try {
-    const payload = { ...form, IsVisibleToOther: props.recipeId ? form.IsVisibleToOther : false }
+    const payload = { ...form }
     if (props.recipeId) {
       await recipeServices.update(props.recipeId, payload)
     } else {
@@ -97,6 +97,11 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
             <label for="recipe-image">Image URL</label>
             <input id="recipe-image" v-model.trim="form.ImageUrl" type="url" />
           </div>
+
+          <div class="field-row-stacked" style="margin-bottom: 12px;">
+            <input type="checkbox" id="recipe-visibility" v-model="form.IsVisibleToOther">
+            <label for="recipe-visibility">Visible to other users</label>
+          </div>
         </fieldset>
 
         <p v-if="error" role="alert" class="error-box">{{ error }}</p>
@@ -113,11 +118,12 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
 </template>
 
 <style scoped>
+
 .error-box {
-    background: #ffe6e6;
-    border: 1px solid red;
-    padding: 8px;
-    margin-top: 12px;
-    font-size: 0.9rem;
+  background: #ffe6e6;
+  border: 1px solid red;
+  padding: 8px;
+  margin-top: 12px;
+  font-size: 0.9rem;
 }
 </style>
