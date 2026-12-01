@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
             <ul v-else class="tree-view">
                 <li v-for="collection in collections" :key="collection.id">
-                    <button type="button" @click="emit('select', collection.id)">
+                    <button :id="collection.CollectionName" type="button" @click="emit('select', collection.id)">
                         {{ collection.CollectionName }}
                     </button>
                 </li>

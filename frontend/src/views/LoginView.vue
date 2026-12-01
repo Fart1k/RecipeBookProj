@@ -36,7 +36,7 @@ async function login() {
                 <input id="login-password" v-model="Password" type="password" required />
 
                 <p v-if="error" role="alert">{{ error }}</p>
-                <button type="submit" :disabled="submitting">{{ submitting ? "Logging in" : "Login" }}</button>
+                <button id="loginButton" type="submit" :disabled="submitting">{{ submitting ? "Logging in" : "Login" }}</button>
             </form>
         </section>
     </main>

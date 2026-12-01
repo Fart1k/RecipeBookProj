@@ -102,7 +102,7 @@ function removeRecipeFromNewCollection(recipeId: string) {
                 </fieldset>
 
                 <div class="form-actions">
-                    <button type="submit" class="default" :disabled="saving">
+                    <button id="saveCollectionButton" type="submit" class="default" :disabled="saving">
                         {{ saving ? 'Saving...' : collection ? 'Save changes' : 'Create collection' }}
                     </button>
                     <button type="button" :disabled="saving" @click="emit('cancel')">Cancel</button>

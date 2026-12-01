@@ -227,7 +227,7 @@ onMounted(loadData)
     <main>
         <div class="page-heading">
             <h1>My collections</h1>
-            <button type="button" @click="newCollection">New collection</button>
+            <button id="newCollectionButton" type="button" @click="newCollection">New collection</button>
         </div>
 
         <p v-if="error" role="alert">{{ error }}</p>

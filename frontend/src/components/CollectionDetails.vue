@@ -38,14 +38,14 @@ const recipesToAdd = computed(() =>
         </div>
 
         <div class="window-body">
-            <h3>{{ collection.CollectionName }}</h3>
-            <p>
+            <h3 id="collectionDetailsName" >{{ collection.CollectionName }}</h3>
+            <p id="collectionDetailsDescription">
                 <strong>Description:</strong>
                 {{ collection.CollectionDescription || 'No description' }}
             </p>
 
-            <button type="button" @click="emit('edit')">Edit</button>
-            <button type="button" :disabled="saving" @click="emit('deleteCollection')">Delete</button>
+            <button id="editCollectionButton" type="button" @click="emit('edit')">Edit</button>
+            <button id="deleteCollectionButton" type="button" :disabled="saving" @click="emit('deleteCollection')">Delete</button>
 
             <hr>
             <h3>Recipes in collection</h3>
