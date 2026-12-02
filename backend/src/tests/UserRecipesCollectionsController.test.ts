@@ -110,6 +110,44 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.status).toHaveBeenCalledWith(201);
     });
 
+    // neljas test : muudab olemasoleva retseptikogu ID alusel ja tagastab HTTP staatuskoodiga 201
+    test("Modify_Collection_With201Status", async () => {
+        const existingCollection = {
+            id: "123",
+            UserId: "user-1",
+            CollectionName: "Old Name",
+            RecipeIds: ["1"],
+            CollectionDescription: "Desc",
+            destroy: vi.fn()
+        };
+
+        mocks.findByPk.mockResolvedValue(existingCollection);
+        mocks.update.mockResolvedValue([1]);
+
+        const req = {
+            params: { ID: "123" },
+            protocol: "http",
+            get: vi.fn().mockReturnValue("localhost:8080"),
+            user: { id: "user-1" }, 
+            body: {
+                CollectionName: "New Name",
+                RecipeIds: ["1", "2"],
+                CollectionDescription: "Updated desc"
+            }
+        } as unknown as Request;
+
+        const res = {
+            location: vi.fn().mockReturnThis(),
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.modifyById(req, res);
+
+        expect(mocks.update).toHaveBeenCalledOnce();
+        expect(res.status).toHaveBeenCalledWith(201);
+    });
+
 
 
 
