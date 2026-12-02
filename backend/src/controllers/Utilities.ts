@@ -8,7 +8,7 @@ const Utilities = {
     if (!search) return recipes;
 
     return recipes.filter((recipe) =>
-      String(recipe.name || "").toLowerCase().includes(search)
+      String(recipe.RecipeTitle || "").toLowerCase().includes(search)
     );
   },
 };
