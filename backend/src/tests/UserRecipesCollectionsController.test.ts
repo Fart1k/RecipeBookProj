@@ -195,6 +195,28 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(mocks.create).not.toHaveBeenCalled();
     });
 
+    //seitsmes test: Tagastab veakoodi 400, kui kollektsiooni muutmisel on andmed ( nt RecipeIDs) vales formaadis
+    test("Modify_Collection_InvalidRecipeIds_Returns400", async () => {
+        const req = {
+            params: { ID: "123" },
+            body: {
+                CollectionName: "Valid Name",
+                RecipeIds: "not-an-array", 
+                CollectionDescription: "Desc"
+            }
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.modifyById(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.send).toHaveBeenCalledWith({ error: "Incorrect or missing data" });
+    });
+
 
 
 
