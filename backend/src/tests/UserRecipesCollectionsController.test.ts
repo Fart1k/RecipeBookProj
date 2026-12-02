@@ -217,6 +217,25 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.send).toHaveBeenCalledWith({ error: "Incorrect or missing data" });
     });
 
+    // kaheksas ja viimane test: Tagastab veakoodi 404, kui otsitavat retseptikogu ei õnnestu ID järgi leida
+    test("GetById_CollectionNotFound_Returns404", async () => {
+        mocks.findByPk.mockResolvedValue(null);
+
+        const req = {
+            params: { ID: "non-existent-id" }
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.getById(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(404);
+        expect(res.send).toHaveBeenCalledWith({ error: "Recipe Collection with this ID is not found: non-existent-id" });
+    });
+
 
 
 
