@@ -73,7 +73,7 @@ const CommentController = {
     },
 
     async getById(req: express.Request, res: express.Response) {
-        const commentId = req.params.ID;
+        const commentId = req.params.ID as string;
         const comment = await db.comment.findByPk(commentId, {
             include: [
                 {
@@ -91,7 +91,7 @@ const CommentController = {
 
     async modifyById(req: express.Request, res: express.Response) {
         const userId = (req as any).user?.id;
-        const commentId = req.params.ID;
+        const commentId = req.params.ID as string;
         const { rating, commentText } = req.body;
 
         if (!userId) {
@@ -133,7 +133,7 @@ const CommentController = {
 
     async deleteById(req: express.Request, res: express.Response) {
         const userId = (req as any).user?.id;
-        const commentId = req.params.ID;
+        const commentId = req.params.ID as string;
 
         if (!userId) {
             return res.status(401).json({ error: "Unauthorized: Missing user token" });
