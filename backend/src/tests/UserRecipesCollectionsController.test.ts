@@ -175,6 +175,26 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.status).toHaveBeenCalledWith(204);
     });
 
+    // kuues test: tagastab veakoodi 400 , kui kollektsiooni loomisel on kohustuslikud parameetrid puudu
+    test("Create_Collection_MissingParameters_Returns400", async () => {
+        const req = {
+            body: { CollectionDescription: "Only description" },
+            user: { id: "user-1" }
+            
+        }as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.create(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.send).toHaveBeenCalledWith({ error: "Missing parameters. Please review data" });
+        expect(mocks.create).not.toHaveBeenCalled();
+    });
+
 
 
 
