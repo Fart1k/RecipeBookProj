@@ -74,6 +74,41 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.send).toHaveBeenCalledWith(collection);
     });
+    // Kolmas test: loob uue retseptikogu ja tagastab HTTP statuskoodi 201
+    test("Create_Collection_With201Status", async () => {
+        const collectionData = {
+            CollectionName: "Desserts",
+            CollectionDescription: "Sweet recipes",
+            RecipeIds: ["rec-1"]
+        };
+
+        const createdMockCollection = {
+            id: "col-1",
+            ...collectionData
+        };
+
+        mocks.create.mockResolvedValue(createdMockCollection);
+        mocks.findByPk.mockResolvedValue(createdMockCollection);
+
+        const req = {
+            protocol: "http",
+            get: vi.fn().mockReturnValue("localhost:8080"),
+            user: { id: "user-1" }, 
+            body: collectionData
+        } as unknown as Request;
+
+        const res = {
+            location: vi.fn().mockReturnThis(),
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis(), 
+            json: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.create(req, res);
+
+        expect(mocks.create).toHaveBeenCalledOnce();
+        expect(res.status).toHaveBeenCalledWith(201);
+    });
 
 
 
