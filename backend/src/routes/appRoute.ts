@@ -4,6 +4,7 @@ import UserController from "../controllers/UserController.ts";
 import AdminController from "../controllers/AdminController.ts"
 import UserRecipesCollectionController from "../controllers/UserRecipesCollectionsController.ts"
 import CommentController from "../controllers/CommentController.ts";
+import AuthenticationsController from "../controllers/AuthenticationsController.ts"
 import { authenticateToken, isAdmin } from "../middleware/auth.ts";
 
 export default (app: express.Application): void => {
@@ -15,6 +16,9 @@ export default (app: express.Application): void => {
 
   app.route("/recipes/mine")
     .get(authenticateToken, RecipeController.getMyRecipes)
+
+  app.route("/recipes/mine/:ID")
+    .get(authenticateToken, RecipeController.getMyRecipeById)
 
   app.route("/recipes/:ID")
     .get(RecipeController.getByID)
@@ -28,6 +32,14 @@ export default (app: express.Application): void => {
 
   app.route("/users/login")
     .post(UserController.login);
+
+  // Authentication routes
+
+  app.route("/authentication")
+      .post(AuthenticationsController.newToken)
+      .delete(AuthenticationsController.invalidateToken);
+
+  app.get("/authentication/current", authenticateToken, AuthenticationsController.refreshToken);
 
   //UserRecipesCollection routes
 
@@ -61,9 +73,6 @@ export default (app: express.Application): void => {
     .put(authenticateToken, CommentController.modifyById)
     .delete(authenticateToken, CommentController.deleteById);
 
-
-    
- 
   //Admin routes
 
   app.route("/admin/recipestoapprove")

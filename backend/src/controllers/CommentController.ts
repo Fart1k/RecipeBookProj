@@ -65,7 +65,7 @@ const CommentController = {
                 {
                     model: db.users,
                     as: "User",
-                    attributes: ["id", "username"] 
+                    attributes: ["id", "UserName"] 
                 }
             ]
         });
@@ -79,7 +79,7 @@ const CommentController = {
                 {
                     model: db.users,
                     as: "User",
-                    attributes: ["id", "username"]
+                    attributes: ["id", "UserName"]
                 }
             ]
         });
