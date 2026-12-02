@@ -51,6 +51,50 @@ const UserController = {
             return res.status(500).send({ error: "Internal server error" });
         }
     }
+    async login(req: Request, res: Response) {
+        const { Email, Password } = req.body;
+
+        if (!Email || !Password) {
+            return res.status(400).send({ error: "Email and password are required" });
+        }
+
+        try {
+            const user = await db.users.findOne({ where: { Email } });
+            if (!user) {
+                return res.status(401).send({ error: "Invalid email or password" });
+            }
+
+            const isPasswordValid = await bcrypt.compare(Password, user.PasswordHash);
+            if (!isPasswordValid) {
+                return res.status(401).send({ error: "Invalid email or password" });
+            }
+
+            const credential = db.credential
+                ? await db.credential.findOne({ where: { Userid: user.id } })
+                : null;
+            const role = credential?.UserType || "User";
+
+            const token = jwt.sign(
+                { id: user.id, email: user.Email, role },
+                process.env.JWT_SECRET || "your_jwt_secret_key",
+                { expiresIn: "24h" }
+            );
+
+            return res.status(200).json({
+                message: "Login successful",
+                token,
+                user: {
+                    id: user.id,
+                    Username: user.Username,
+                    Email: user.Email,
+                    role
+                }
+            });
+        } catch (error) {
+            console.error("Login error:", error);
+            return res.status(500).send({ error: "Internal server error" });
+        }
+    }
 };
 
 export default UserController;
