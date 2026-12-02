@@ -1,9 +1,8 @@
 import type express from "express";
 import RecipeController from "../controllers/RecipeController.ts";
 import UserController from "../controllers/UserController.ts";
-import AuthenticationsController from "../controllers/AuthenticationsController.ts";
-import AdminController from "../controllers/AdminController.ts";
-import UserRecipesCollectionController from "../controllers/UserRecipesCollectionsController.ts";
+import AdminController from "../controllers/AdminController.ts"
+import UserRecipesCollectionController from "../controllers/UserRecipesCollectionsController.ts"
 import CommentController from "../controllers/CommentController.ts";
 import { authenticateToken, isAdmin } from "../middleware/auth.ts";
 
@@ -17,9 +16,6 @@ export default (app: express.Application): void => {
   app.route("/recipes/mine")
     .get(authenticateToken, RecipeController.getMyRecipes)
 
-  app.route("/recipes/mine/:ID")
-    .get(authenticateToken, RecipeController.getMyRecipeById)
-
   app.route("/recipes/:ID")
     .get(RecipeController.getByID)
     .put(authenticateToken, RecipeController.modifyById)
@@ -32,15 +28,6 @@ export default (app: express.Application): void => {
 
   app.route("/users/login")
     .post(UserController.login);
-
-  app.route("/authentication")
-      .post(AuthenticationsController.newToken)
-      .delete(AuthenticationsController.invalidateToken);
-
-  app.get("/authentication/current", authenticateToken, AuthenticationsController.refreshToken);
-
-  app.route("/authentication/:id")
-      .put(authenticateToken, AuthenticationsController.refreshToken);
 
   //UserRecipesCollection routes
 
@@ -68,6 +55,11 @@ export default (app: express.Application): void => {
   app.route("/recipes/:ID/comments")
     .get(CommentController.getByRecipe)
     .post(authenticateToken, CommentController.create);
+
+  app.route("/recipes/comments/:ID")
+    .get(CommentController.getById)
+    .put(authenticateToken, CommentController.modifyById)
+    .delete(authenticateToken, CommentController.deleteById);
 
 
     
