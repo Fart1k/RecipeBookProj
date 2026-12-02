@@ -148,6 +148,33 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.status).toHaveBeenCalledWith(201);
     });
 
+    // Viies test: Kustutab retseptikogu ID alusel ja tagastab HTTP staatuskoodi 204
+    test("Delete_Collection_With204Status", async () => {
+        const collectionToBeDeleted = {
+            id: "123",
+            UserId: "user-1",
+            CollectionName: "To Delete",
+            destroy: vi.fn().mockResolvedValue(undefined)
+        };
+
+        mocks.findByPk.mockResolvedValue(collectionToBeDeleted);
+
+        const req = {
+            params: { ID: "123" },
+            user: { id: "user-1" }
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.deleteById(req, res);
+
+        expect(collectionToBeDeleted.destroy).toHaveBeenCalledOnce();
+        expect(res.status).toHaveBeenCalledWith(204);
+    });
+
 
 
 
