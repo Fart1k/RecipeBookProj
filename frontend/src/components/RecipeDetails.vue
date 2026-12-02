@@ -2,8 +2,9 @@
 import { ref, watch } from 'vue'
 import { recipeServices } from '../services/recipeServices'
 import type { Recipe } from '../types/Recipe'
+import RecipeComments from "./RecipeComments.vue"
 
-const props = defineProps<{ recipeId: string, mine?: boolean}>()
+const props = defineProps<{ recipeId: string, mine?: boolean }>()
 const emit = defineEmits<{ edit: []; deleted: [] }>()
 const recipe = ref<Recipe | null>(null)
 const error = ref('')
@@ -41,14 +42,16 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
     <div class="window-body">
       <p v-if="loading" style="text-align: center; margin: 20px 0;">Loading recipe...</p>
       <p v-else-if="error" role="alert" style="color: red; text-align: center; margin: 20px 0;">{{ error }}</p>
-      
+
       <div v-else-if="recipe">
         <div style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
           <div v-if="recipe.ImageUrl" style="flex: 1; min-width: 200px;">
-            <img :src="recipe.ImageUrl" :alt="recipe.RecipeTitle" class="recipe-image" style="width: 100%; height: auto; border: 1px solid #808080;" />
+            <img :src="recipe.ImageUrl" :alt="recipe.RecipeTitle" class="recipe-image"
+              style="width: 100%; height: auto; border: 1px solid #808080;" />
           </div>
           <div style="flex: 2; min-width: 250px;">
-            <h2 style="margin-top: 0; border-bottom: 1px solid #808080; padding-bottom: 6px;">{{ recipe.RecipeTitle }}</h2>
+            <h2 style="margin-top: 0; border-bottom: 1px solid #808080; padding-bottom: 6px;">{{ recipe.RecipeTitle }}
+            </h2>
             <p v-if="recipe.RatingOverall !== null"><strong>Rating:</strong> {{ recipe.RatingOverall }} / 5</p>
           </div>
         </div>
@@ -65,6 +68,11 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
           <div class="sunken-panel" style="background: white; padding: 12px; min-height: 120px;">
             <p class="preserve-lines" style="margin: 0;">{{ recipe.Instructions }}</p>
           </div>
+        </fieldset>
+
+        <fieldset style="margin-top: 16px;">
+          <legend>Comments</legend>
+          <RecipeComments v-if="recipe.Status && recipe.IsVisibleToOther" :recipeId="recipeId" @changed="loadRecipe(recipeId)" />
         </fieldset>
 
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
