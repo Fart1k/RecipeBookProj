@@ -48,6 +48,33 @@ describe("UserRecipesCollectionsController Tests", () => {
         expect(res.send).toHaveBeenCalledWith([{ id: "1", CollectionName: "Favorites" }]);
     });
 
+    // Teine test: tagastab ühe konkreetse retseptikogu ID alusel HTTP staatuskoodiga 200
+    test("Return_OneCollectionById_With200Status", async () => {
+        const collection = {
+            id: "123",
+            CollectionName: "Vegan",
+            CollectionDescription: "Plant-based",
+            RecipeIds: ["rec-1"]
+        };
+
+        mocks.findByPk.mockResolvedValue(collection);
+
+        const req = {
+            params: { ID: "123" }
+        } as unknown as Request;
+
+        const res = {
+            status: vi.fn().mockReturnThis(),
+            send: vi.fn().mockReturnThis()
+        } as unknown as Response;
+
+        await UserRecipesCollectionsController.getById(req, res);
+
+        expect(mocks.findByPk).toHaveBeenCalledWith("123");
+        expect(res.status).toHaveBeenCalledWith(200);
+        expect(res.send).toHaveBeenCalledWith(collection);
+    });
+
 
 
 
