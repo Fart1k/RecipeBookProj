@@ -5,7 +5,9 @@
   "description": "https://drive.google.com/file/d/1mN-_TCDRX_lyytXufgs3sGhUfKOwtxFV/view?usp=sharing",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx backend/src/index.ts",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "backend": "tsx backend/src/index.ts",
+    "frontend": "npm --prefix frontend run dev",
     "start": "tsx backend/src/index.ts"
   },
   "repository": {
