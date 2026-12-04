@@ -50,7 +50,7 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
               style="width: 100%; height: auto; border: 1px solid #808080;" />
           </div>
           <div style="flex: 2; min-width: 250px;">
-            <h2 style="margin-top: 0; border-bottom: 1px solid #808080; padding-bottom: 6px;">{{ recipe.RecipeTitle }}
+            <h2 id="recipe-title" style="margin-top: 0; border-bottom: 1px solid #808080; padding-bottom: 6px;">{{ recipe.RecipeTitle }}
             </h2>
             <p v-if="recipe.RatingOverall !== null"><strong>Rating:</strong> {{ recipe.RatingOverall }} / 5</p>
           </div>
@@ -59,14 +59,14 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
         <fieldset style="margin-top: 16px;">
           <legend>Ingredients</legend>
           <div class="sunken-panel" style="background: white; padding: 12px; min-height: 80px;">
-            <p class="preserve-lines" style="margin: 0;">{{ recipe.Ingredients }}</p>
+            <p id="recipe-ingredients" class="preserve-lines" style="margin: 0;">{{ recipe.Ingredients }}</p>
           </div>
         </fieldset>
 
         <fieldset style="margin-top: 16px;">
           <legend>Instructions</legend>
           <div class="sunken-panel" style="background: white; padding: 12px; min-height: 120px;">
-            <p class="preserve-lines" style="margin: 0;">{{ recipe.Instructions }}</p>
+            <p id="recipe-instructions" class="preserve-lines" style="margin: 0;">{{ recipe.Instructions }}</p>
           </div>
         </fieldset>
 
@@ -76,8 +76,8 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
         </fieldset>
 
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
-          <button type="button" @click="emit('edit')">Edit</button>
-          <button type="button" @click="emit('deleted')" style="color: red;">Delete</button>
+          <button id="editButton" type="button" @click="emit('edit')">Edit</button>
+          <button id="deleteButton" type="button" @click="emit('deleted')" style="color: red;">Delete</button>
         </div>
       </div>
     </div>

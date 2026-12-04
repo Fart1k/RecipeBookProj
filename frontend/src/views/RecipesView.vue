@@ -65,11 +65,11 @@ async function deleteRecipe() {
           Public recipes
         </button>
 
-        <button type="button" @click="changeMode('mine')">
+        <button id="myRecipesBtn" type="button" @click="changeMode('mine')">
           My recipes
         </button>
 
-        <button type="button" @click="createRecipe">
+        <button id="addNewRecipeBtn" type="button" @click="createRecipe">
           Add recipe
         </button>
       </div>

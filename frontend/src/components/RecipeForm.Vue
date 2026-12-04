@@ -107,7 +107,7 @@ watch(() => props.recipeId, loadRecipe, { immediate: true })
         <p v-if="error" role="alert" class="error-box">{{ error }}</p>
 
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
-          <button type="submit" :disabled="saving" class="default">
+          <button id="saveRecipe" type="submit" :disabled="saving" class="default">
             {{ saving ? 'Saving...' : 'Save recipe' }}
           </button>
           <button type="button" @click="emit('cancel')">Cancel</button>
