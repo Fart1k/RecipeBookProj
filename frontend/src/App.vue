@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import RecipeList from './components/RecipeList.vue';
-import RecipeDetails from "./components/RecipeDetails.vue";
+import RecipeForm from "./components/RecipeForm.vue";
 import RecipeForm from "../components/RecipeForm.vue"
 import { recipeServices } from "./services/recipeServices.ts";
 
