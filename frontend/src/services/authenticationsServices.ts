@@ -5,6 +5,7 @@ export interface UserSummary {
     UserName: string;
     EmailAddress: string;
     UserStatus: string;
+    role: string;
 }
 
 const API_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";

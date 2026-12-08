@@ -1,5 +1,6 @@
 import { Sequelize, DataTypes } from "sequelize";
 import { v7 as uuidv7 } from "uuid";
+import bcrypt from "bcrypt";
 
 import RecipeModel from "./models/Recipe.ts";
 import UserModel from "./models/User.ts";
@@ -87,13 +88,33 @@ const sync = async(): Promise<void> => {
         }
     })
 
-    await db.credential.findOrCreate({
+    const [adminRole] = await db.credential.findOrCreate({
         where: {UserType: "admin"},
         defaults: {
             id: uuidv7(),
             UserType: "admin"
         }
     })
+
+    const adminPassword = await bcrypt.hash("123", 10)
+
+    const [admin] = await db.users.findOrCreate({
+        where: {EmailAddress: "admin@gmail.com"},
+        defaults: {
+            id: uuidv7(),
+            UserName: "Admin",
+            EmailAddress: "admin@gmail.com",
+            PasswordHash: adminPassword,
+            UserStatus: "verified",
+            CredentialId: adminRole.id
+        }
+    })
+
+    if (admin.CredentialId !== adminRole.id || admin.UserStatus !== "verified") {
+        admin.CredentialId = adminRole.id
+        admin.UserStatus = "verified"
+        await admin.save()
+    }
 
     console.log("DB is synced")
 };

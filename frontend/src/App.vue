@@ -58,7 +58,7 @@ async function logout() {
 
         <div class="status-bar">
             <p class="status-bar-field">{{ authReady ? 'Ready' : 'Loading...' }}</p>
-            <p class="status-bar-field">{{ currentUser ? `Logged in as ${currentUser.UserName}` : 'Guest' }}</p>
+            <p class="status-bar-field">{{ currentUser ? (currentUser.role === 'admin' ? `Admin logged in as: ${currentUser.UserName}` : `Logged in as: ${currentUser.UserName}`) : 'Guest' }}</p>
         </div>
     </div>
 </template>

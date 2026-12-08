@@ -44,13 +44,19 @@ const AuthenticationsController = {
                 path: "/"
             });
 
+            const credential = await db.credential.findByPk(user.CredentialId);
+            if (!credential) {
+                return res.status(500).send({ error: "User role was not found" });
+            }
+
             return res.status(200).send({
                 message: "Login Successful.",
                 user: {
                     id: user.id,
                     UserName: user.UserName,
                     EmailAddress: user.EmailAddress,
-                    UserStatus: user.UserStatus
+                    UserStatus: user.UserStatus,
+                    role: credential.UserType
                 }
             });
         } catch {
@@ -64,11 +70,17 @@ const AuthenticationsController = {
             return res.status(401).send({ error: "User who this session belonged to no longer exists" });
         }
 
+        const credential = await db.credential.findByPk(user.CredentialId);
+        if (!credential) {
+            return res.status(500).send({ error: "User role was not found" });
+        }
+
         return res.status(200).send({
             id: user.id,
             UserName: user.UserName,
             EmailAddress: user.EmailAddress,
-            UserStatus: user.UserStatus
+            UserStatus: user.UserStatus,
+            role: credential.UserType
         });
     },
 
