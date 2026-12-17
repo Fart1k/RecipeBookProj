@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import RecipeForm from '../components/RecipeForm.vue'
 import RecipeList from '../components/RecipeList.vue'
+import { currentUser } from '../services/authenticationsServices'
 import { recipeServices } from '../services/recipeServices'
 
 const selectedRecipeId = ref<string | null>(null)
@@ -11,6 +12,8 @@ const listVersion = ref(0)
 const error = ref('')
 const recipeList = ref<InstanceType<typeof RecipeList> | null>(null)
 const mode = ref<'public' | 'mine'>('public')
+
+const isAdmin = computed(() => currentUser.value?.role?.toLowerCase() === 'admin')
 
 function changeMode(newMode: 'public' | 'mine') {
   mode.value = newMode
@@ -26,6 +29,11 @@ function selectRecipe(id: string) {
 }
 
 function createRecipe() {
+  if (isAdmin.value) {
+    error.value = 'Admin accounts cannot post new recipes.'
+    return
+  }
+
   selectedRecipeId.value = null
   editing.value = true
   error.value = ''
@@ -69,7 +77,12 @@ async function deleteRecipe() {
           My recipes
         </button>
 
-        <button id="addNewRecipeBtn" type="button" @click="createRecipe">
+        <button
+          v-if="!isAdmin"
+          id="addNewRecipeBtn"
+          type="button"
+          @click="createRecipe"
+        >
           Add recipe
         </button>
       </div>
@@ -87,6 +100,7 @@ async function deleteRecipe() {
       <RecipeForm
         v-else-if="editing"
         :recipe-id="selectedRecipeId"
+        :user-role="currentUser?.role"
         @saved="recipeSaved"
         @cancel="editing = false"
       />
