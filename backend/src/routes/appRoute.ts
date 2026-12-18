@@ -24,6 +24,7 @@ export default (app: express.Application): void => {
     .get(RecipeController.getByID)
     .put(authenticateToken, RecipeController.modifyById)
     .delete(authenticateToken, RecipeController.deleteById);
+
     
   //Users Routes
 
@@ -32,6 +33,9 @@ export default (app: express.Application): void => {
 
   app.route("/users/login")
     .post(UserController.login);
+
+    app.route("/users")
+        .get(authenticateToken, isAdmin, UserController.getAll);
 
   // Authentication routes
 

@@ -13,7 +13,7 @@ const router = createRouter({
         { path: "/recipes", name: "recipes", component: RecipesView, meta: { requiresAuth: true } },
         { path: "/register", name: "register", component: RegisterView, meta: { guestOnly: true } },
         { path: "/login", name: "login", component: LoginView, meta: { guestOnly: true } },
-        { path: "/collections", name: "collections", component: CollectionsView, meta: { requiresAuth: true } }
+        { path: "/collections", name: "collections", component: CollectionsView, meta: { requiresAuth: true } },
         { path: "/users", name: "users", component: UsersView, meta: { requiresAuth: true, requiresAdmin: true } }
     ]
 });

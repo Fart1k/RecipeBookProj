@@ -33,9 +33,9 @@ const UserController = {
                 return res.status(409).send({ error: "Email is already in use" });
             }
 
-            const credential = await db.credential.findOne({ where: {UserType: "user"} })
+            const credential = await db.credential.findOne({ where: { UserType: "user" } });
             if (!credential) {
-                return res.status(500).send({ error: "Default user role not found"})
+                return res.status(500).send({ error: "Default user role not found" });
             }
 
             const hashedPassword = await bcrypt.hash(req.body.Password, 10);
@@ -47,15 +47,14 @@ const UserController = {
                 PasswordHash: hashedPassword,
                 UserStatus: "verified",
                 CredentialId: credential.id
-            })
+            });
 
             return res.status(201).json({
                 message: "User registered successfully",
                 userId: newUser.id,
                 username: newUser.UserName
             });
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Registration error:", error);
             return res.status(500).send({ error: "Internal server error" });
         }
@@ -79,25 +78,25 @@ const UserController = {
                 return res.status(401).send({ error: "Invalid email or password" });
             }
 
-            if(user.UserStatus !== "verified") {
-                return res.status(403).send({ error: "Account is not active"})
+            if (user.UserStatus !== "verified") {
+                return res.status(403).send({ error: "Account is not active" });
             }
 
             const credential = await db.credential.findByPk(user.CredentialId);
-            if(!credential) {
-                return res.status(500).send({ error: "User role was not found" })
+            if (!credential) {
+                return res.status(500).send({ error: "User role was not found" });
             }
 
-            const jwtSecret = process.env.JWT_SECRET
+            const jwtSecret = process.env.JWT_SECRET;
             if (!jwtSecret) {
-                return res.status(500).send({ error: "JWT secret is not configured" })
+                return res.status(500).send({ error: "JWT secret is not configured" });
             }
 
             const token = jwt.sign(
-                { 
-                    id: user.id, 
-                    email: user.EmailAddress, 
-                    role: credential.UserType 
+                {
+                    id: user.id,
+                    email: user.EmailAddress,
+                    role: credential.UserType
                 },
                 jwtSecret,
                 { expiresIn: "24h" }
@@ -113,8 +112,35 @@ const UserController = {
                     role: credential.UserType
                 }
             });
-        } 
-        catch (error) {
+        } catch (error) {
+            return res.status(500).send({ error: "Internal server error" });
+        }
+    },
+
+    async getAll(req: express.Request, res: express.Response) {
+        try {
+            const users = await db.users.findAll({
+                attributes: ["id", "UserName", "EmailAddress", "UserStatus", "CredentialId"],
+                include: [
+                    {
+                        model: db.credential,
+                        attributes: ["UserType"],
+                        required: false
+                    }
+                ]
+            });
+
+            const formattedUsers = users.map((user: any) => ({
+                id: user.id,
+                UserName: user.UserName,
+                EmailAddress: user.EmailAddress,
+                UserStatus: user.UserStatus,
+                role: user.credential?.UserType ?? user.Credential?.UserType ?? "user"
+            }));
+
+            return res.status(200).json(formattedUsers);
+        } catch (error) {
+            console.error("Get users error:", error);
             return res.status(500).send({ error: "Internal server error" });
         }
     }

@@ -42,6 +42,13 @@ async function logout() {
                         <RouterLink v-if="currentUser" to="/collections" custom v-slot="{ navigate, isActive }">
                             <button :class="{ default: isActive }" @click="navigate">Collections</button>
                         </RouterLink>
+                        <RouterLink
+                         v-if="currentUser?.role?.toLowerCase() === 'admin'"
+                         to="/users"
+                         custom
+                         v-slot="{ navigate, isActive }">
+                        <button :class="{ default: isActive }" @click="navigate">Users</button>
+                    </RouterLink>
                     </div>
 
                     <div v-if="currentUser" class="user-controls">
